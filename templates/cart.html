@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Cart | Agri Setu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .mobile-top-header { display: none; }
+        .ci-bottom-row { display: contents; } 
+
+        @media (hover: none) {
+            .btn-submit:hover { transform: none !important; background: var(--harvest-gold) !important; }
+            .btn-secondary:hover { transform: none !important; }
+        }
+
+        @media (max-width: 768px) {
+            .hide-on-mobile { display: none !important; }
+            .container { padding-bottom: 100px !important; margin-top: 20px !important; }
+
+            .mobile-top-header {
+                display: flex !important; justify-content: space-between; align-items: center;
+                padding: 15px 20px; background: rgba(255, 255, 255, 0.9);
+                backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+                position: sticky; top: 0; z-index: 4000; box-shadow: 0 2px 15px rgba(0,0,0,0.04);
+            }
+
+            .cart-layout { display: flex !important; flex-direction: column !important; gap: 20px !important; }
+            .cart-items-container { background: transparent !important; border: none !important; box-shadow: none !important; padding: 0 !important; }
+
+            .cart-item {
+                background: white !important; flex-wrap: wrap !important; position: relative !important;
+                padding: 15px !important; border-radius: 16px !important; margin-bottom: 15px !important;
+                border: 1px solid #f0f0f0 !important; box-shadow: 0 4px 10px rgba(0,0,0,0.03) !important;
+                display: flex !important; align-items: flex-start !important; 
+            }
+            
+            .ci-icon { width: 50px !important; height: 50px !important; margin-right: 15px !important; border-radius: 12px !important; flex-shrink: 0 !important; }
+            .ci-details { flex: 1 !important; padding-right: 40px !important; }
+            .ci-details h3 { font-size: 1.1rem !important; margin-bottom: 3px !important; color: #222 !important; }
+            
+            .ci-bottom-row {
+                width: 100% !important; display: flex !important; justify-content: space-between !important;
+                align-items: center !important; margin-top: 15px !important; padding-top: 15px !important;
+                border-top: 1px dashed #eee !important;
+            }
+            .ci-qty { margin-right: 0 !important; padding: 5px 15px !important; }
+            .ci-total { width: auto !important; margin-right: 0 !important; text-align: right !important; font-size: 1.25rem !important; color: var(--earth-dark) !important; }
+            .order-summary-panel { border-radius: 20px !important; padding: 25px !important; }
+
+            .mobile-nav {
+                display: flex !important; justify-content: space-around !important; align-items: center !important;
+                position: fixed !important; bottom: 0 !important; left: 0 !important; width: 100% !important; z-index: 9999 !important;
+                background: rgba(255, 255, 255, 0.9) !important; backdrop-filter: blur(20px) !important; -webkit-backdrop-filter: blur(20px) !important;
+                border-top: 1px solid rgba(0,0,0,0.05) !important; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)) !important; 
+                box-shadow: 0 -10px 30px rgba(0,0,0,0.05) !important;
+            }
+            .mobile-nav a { 
+                position: relative !important; display: flex !important; flex-direction: column !important;
+                align-items: center !important; gap: 5px !important; text-decoration: none !important;
+                color: #888 !important; font-size: 0.75rem !important; font-weight: 600 !important;
+            }
+            .mobile-nav a.active { color: var(--primary-dark) !important; }
+            .mobile-nav i { font-size: 1.4rem !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-top-header">
+        <a href="{{ url_for('consumer_dashboard') }}" style="color: var(--primary-dark); font-size: 1.2rem; text-decoration: none;">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        <div style="color: var(--primary-dark); font-weight: 700; font-size: 1.1rem;">
+            <i class="fas fa-shopping-cart"></i> My Cart
+        </div>
+        <div style="width: 20px;"></div> 
+    </div>
+
+    <nav class="navbar hide-on-mobile">
+        <div class="logo"><i class="fas fa-shopping-cart"></i> My Cart</div>
+        <a href="{{ url_for('consumer_dashboard') }}" class="btn-submit" style="width: auto; background: white; color: var(--text-main); border: 1px solid #ddd; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
+            <i class="fas fa-arrow-left"></i> Continue Shopping
+        </a>
+    </nav>
+
+    <div class="container" style="margin-top: 40px; max-width: 1000px;">
+        
+        {% if cart|length == 0 %}
+        <div style="text-align: center; padding: 60px 20px; background: white; border-radius: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+            <i class="fas fa-shopping-basket fa-4x" style="color: #ddd; margin-bottom: 20px;"></i>
+            <h2 style="color: #666; margin: 0 0 10px 0;">Your cart is empty</h2>
+            <p style="color: #999; font-size: 0.95rem;">Looks like you haven't added any fresh harvest yet.</p>
+            <a href="{{ url_for('consumer_dashboard') }}" class="btn-submit" style="margin-top: 20px; width: auto; padding: 12px 30px;">Start Shopping</a>
+        </div>
+        {% else %}
+
+        <div class="cart-layout" style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+            
+            <div class="glass-panel cart-items-container" style="padding: 0;">
+                {% for item in cart %}
+                <!-- Item Card -->
+                <div class="cart-item" id="row-{{ item.id }}" style="display: flex; align-items: center; padding: 20px; border-bottom: 1px solid #eee; position: relative;">
+                    
+                    <div class="ci-icon" style="width: 60px; height: 60px; background: #f0fdf4; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: var(--primary-main); margin-right: 20px;">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+
+                    <div class="ci-details">
+                        <h3 style="margin: 0; color: var(--text-main);">{{ item.name }}</h3>
+                        <p style="margin: 5px 0 0 0; color: #666; font-size: 0.9rem;">Unit Price: ₹<span class="u-price">{{ item.price }}</span>/kg</p>
+                    </div>
+
+                    <div class="ci-bottom-row">
+                        <div class="ci-qty" style="display: flex; align-items: center; background: #f3f4f6; border-radius: 30px; padding: 5px 10px; margin-right: 20px;">
+                            <button onclick="updateQty({{ item.id }}, 'decrease')" style="border:none; background:none; cursor:pointer; font-weight:bold; padding: 5px 15px; font-size: 1.1rem; color: #555;">-</button>
+                            <span id="qty-{{ item.id }}" style="font-weight: bold; margin: 0 5px; color: #333;">{{ item.qty }}</span>
+                            <button onclick="updateQty({{ item.id }}, 'increase')" style="border:none; background:none; cursor:pointer; font-weight:bold; padding: 5px 15px; font-size: 1.1rem; color: var(--earth-dark);">+</button>
+                        </div>
+
+                        <div class="ci-total" style="font-weight: bold; font-size: 1.1rem; width: 80px; text-align: right; margin-right: 20px;">
+                            ₹<span class="i-total" id="total-{{ item.id }}">{{ item.price * item.qty }}</span>
+                        </div>
+                    </div>
+
+                    <!-- BULLETPROOF INLINE DELETE BUTTON (Bypasses Cache) -->
+                    <div onclick="removeItem({{ item.id }})" style="position: absolute; top: 15px; right: 15px; width: 36px; height: 36px; background-color: #fef2f2; color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 50;">
+                        <i class="fas fa-trash-alt" style="font-size: 1rem;"></i>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="glass-panel order-summary-panel" style="height: fit-content;">
+                <h3 style="margin-top: 0; margin-bottom: 20px; color: var(--text-main);">Order Summary</h3>
+                
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: #666;">
+                    <span>Subtotal</span>
+                    <span>₹<span id="subtotal">{{ total }}</span></span>
+                </div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 15px; color: #666;">
+                    <span>Platform Fee</span>
+                    <span style="color: var(--primary-main); font-weight: bold;">FREE</span>
+                </div>
+                <div style="border-top: 1px dashed #ddd; margin: 15px 0;"></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 25px; font-size: 1.3rem; font-weight: bold; color: var(--earth-dark);">
+                    <span>Total</span>
+                    <span>₹<span id="grand-total">{{ total }}</span></span>
+                </div>
+
+                <a href="{{ url_for('checkout') }}" class="btn-submit" style="width: 100%; justify-content: center; padding: 15px; font-size: 1.1rem;">
+                    Checkout Now <i class="fas fa-arrow-right" style="margin-left: 8px;"></i>
+                </a>
+            </div>
+
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ADDED: The Mobile Menu Box (Hidden by default) -->
+    <div id="mobileMenuBox" style="position: fixed; bottom: 80px; right: 20px; width: 160px; background: white; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); display: none; flex-direction: column; overflow: hidden; border: 1px solid #eee; z-index: 10000;">
+        <a href="{{ url_for('my_orders') }}" style="padding: 12px 15px; color: #333; text-decoration: none; border-bottom: 1px solid #f9f9f9; font-weight: 500;"><i class="fas fa-box" style="width: 20px; color: var(--primary-dark);"></i> My Orders</a>
+        <a href="{{ url_for('logout') }}" style="padding: 12px 15px; color: #ef4444; text-decoration: none; font-weight: 500;"><i class="fas fa-sign-out-alt" style="width: 20px;"></i> Logout</a>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <div class="mobile-nav">
+        <a href="{{ url_for('consumer_dashboard') }}"><i class="fas fa-store"></i> Market</a>
+        <a href="{{ url_for('cart') }}" class="active"><i class="fas fa-shopping-cart"></i> Cart</a>
+        <a href="{{ url_for('my_orders') }}"><i class="fas fa-box"></i> Orders</a>
+        <!-- FIX: Updated Profile link to open menu instead of redirecting -->
+        <a href="#" onclick="toggleMobileMenu(); return false;"><i class="fas fa-user"></i> Profile</a>
+    </div>
+
+    <script>
+        // ADDED: Mobile Dropdown Logic
+        function toggleMobileMenu() {
+            var menu = document.getElementById("mobileMenuBox");
+            if (menu) {
+                menu.style.display = (menu.style.display === "flex") ? "none" : "flex";
+            }
+        }
+
+        // Close menu if clicked outside
+        document.addEventListener('click', function(event) {
+            var menu = document.getElementById("mobileMenuBox");
+            if (menu && menu.style.display === "flex") {
+                if (!event.target.closest('.mobile-nav') && !event.target.closest('#mobileMenuBox')) {
+                    menu.style.display = "none";
+                }
+            }
+        });
+
+        function updateQty(itemId, action) {
+            fetch('/api/update_cart', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ item_id: itemId, action: action })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    let qtySpan = document.getElementById('qty-' + itemId);
+                    let currentQty = parseInt(qtySpan.innerText);
+                    
+                    if (action === 'increase') currentQty++;
+                    else if (action === 'decrease' && currentQty > 1) currentQty--;
+                    
+                    qtySpan.innerText = currentQty;
+                    recalcTotals();
+                } else if (data.status === 'error') {
+                    alert(data.message);
+                }
+            });
+        }
+
+        function removeItem(itemId) {
+            if(!confirm("Remove this item?")) return;
+
+            fetch('/api/remove_from_cart', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ item_id: itemId })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    document.getElementById('row-' + itemId).remove();
+                    recalcTotals();
+                    if(document.querySelectorAll('.cart-item').length === 0) location.reload(); 
+                }
+            });
+        }
+
+        function recalcTotals() {
+            let subtotal = 0;
+            document.querySelectorAll('.cart-item').forEach(row => {
+                let price = parseFloat(row.querySelector('.u-price').innerText);
+                let qty = parseInt(row.querySelector('[id^="qty-"]').innerText);
+                let total = price * qty;
+                
+                row.querySelector('.i-total').innerText = total.toFixed(1);
+                subtotal += total;
+            });
+
+            document.getElementById('subtotal').innerText = subtotal.toFixed(1);
+            document.getElementById('grand-total').innerText = subtotal.toFixed(1);
+        }
+    </script>
+</body>
+</html>
